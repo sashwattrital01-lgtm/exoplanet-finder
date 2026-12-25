@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "Exoplanet Finder"
+type: software
+authors:
+  - name: "Exoplanet Finder Project"
+version: 0.1.0
+date-released: 2026-12-25
+license: MIT
