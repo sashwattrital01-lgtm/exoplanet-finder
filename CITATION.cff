@@ -4,6 +4,6 @@ title: "Exoplanet Finder"
 type: software
 authors:
   - name: "Exoplanet Finder Project"
-version: 0.1.0
-date-released: 2026-12-25
+version: 0.2.0
+date-released: 2026-12-26
 license: MIT

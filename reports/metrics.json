@@ -1,100 +1,1229 @@
 {
+  "schema_version": "0.2.0",
+  "generated_utc": "2026-12-25T12:41:51.941459+00:00",
   "seed": 42,
+  "benchmark": "Confirmed Kepler planet host vs KOI false-positive / no-KOI quiet star",
+  "task": "Binary star-level vetting: label 1 for a star hosting at least one CONFIRMED KOI, label 0 for a KOI FALSE POSITIVE or a quiet star with no KOI in the NASA Exoplanet Archive cumulative table.",
+  "evaluation_unit": "Star (primary, n=12 test stars: 6 hosts, 3 KOI false positives, 3 quiet). 8-day window metrics for the CNN are secondary.",
+  "threshold_rule": "Maximum balanced accuracy on the 12 validation stars; ties broken by F1, then the median of the winning threshold interval. One rule for every model.",
+  "dataset": {
+    "targets": 48,
+    "hosts": 24,
+    "false_positives": 12,
+    "quiet": 12,
+    "windows": 1014,
+    "positive_windows": 506,
+    "negative_windows": 508,
+    "bins": 512,
+    "window_days": 8.0,
+    "stride_days": 4.0,
+    "windows_per_target_min": 21,
+    "windows_per_target_max": 22,
+    "data_source": "NASA Exoplanet Archive TAP (cumulative, keplerstellar) + MAST/Kepler long-cadence light curves (one full quarter per star, preferred Q6)"
+  },
   "split": {
     "train": [
-      "Kepler-10",
-      "KIC 757450"
+      "KIC 11017901",
+      "KIC 11046458",
+      "KIC 11359879",
+      "KIC 2013503",
+      "KIC 2167444",
+      "KIC 2167890",
+      "KIC 2422886",
+      "KIC 2711114",
+      "KIC 2714860",
+      "KIC 2997455",
+      "KIC 3335816",
+      "KIC 3347485",
+      "KIC 3534576",
+      "KIC 3642639",
+      "KIC 3965796",
+      "KIC 4570949",
+      "KIC 5683743",
+      "KIC 5780885",
+      "KIC 6922244",
+      "KIC 7778437",
+      "KIC 8191672",
+      "KIC 9631995",
+      "KIC 9651668",
+      "KIC 9818381"
     ],
     "validation": [
-      "Kepler-22",
-      "KIC 6032981"
+      "KIC 10619192",
+      "KIC 11517719",
+      "KIC 2425544",
+      "KIC 2445975",
+      "KIC 3338674",
+      "KIC 3342210",
+      "KIC 3627253",
+      "KIC 3735634",
+      "KIC 5728139",
+      "KIC 7447200",
+      "KIC 7532973",
+      "KIC 7877496"
     ],
     "test": [
-      "Kepler-1649",
-      "KIC 10264660"
+      "KIC 10874614",
+      "KIC 11804465",
+      "KIC 2157247",
+      "KIC 2442862",
+      "KIC 3115480",
+      "KIC 3335813",
+      "KIC 3439745",
+      "KIC 3658493",
+      "KIC 6046540",
+      "KIC 6849046",
+      "KIC 8359498",
+      "KIC 9410930"
     ]
   },
-  "threshold_rule": "Validation threshold at 5% false-positive rate",
+  "splits": {
+    "train": {
+      "stars": 24,
+      "positive": 12,
+      "negative": 12,
+      "hosts": 12,
+      "false_positives": 6,
+      "quiet": 6
+    },
+    "validation": {
+      "stars": 12,
+      "positive": 6,
+      "negative": 6,
+      "hosts": 6,
+      "false_positives": 3,
+      "quiet": 3
+    },
+    "test": {
+      "stars": 12,
+      "positive": 6,
+      "negative": 6,
+      "hosts": 6,
+      "false_positives": 3,
+      "quiet": 3
+    }
+  },
   "class_balance": {
-    "train_positive": 2,
-    "train_negative": 2,
-    "validation_positive": 2,
-    "validation_negative": 2,
-    "test_positive": 4,
-    "test_negative": 2
+    "train_positive": 12,
+    "train_negative": 12,
+    "validation_positive": 6,
+    "validation_negative": 6,
+    "test_positive": 6,
+    "test_negative": 6
   },
-  "window_count": 14,
-  "BLS": {
-    "roc_auc": 0.0,
-    "pr_auc": 0.6666666666666666,
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1": 0.0,
-    "balanced_accuracy": 0.5,
-    "brier": 0.34481554811650517,
-    "ece": 0.5770195259731288,
-    "threshold": 1.0,
-    "confusion_matrix": [
-      [
-        2,
-        0
+  "split_rule": "star-level holdout stratified by group (50/25/25 per group, seed 42)",
+  "split_integrity": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "feature_names": [
+    "log10_bls_depth_ppm",
+    "bls_depth_snr",
+    "bls_period",
+    "bls_duration",
+    "bls_duty_cycle",
+    "odd_even_sigma",
+    "odd_even_rel",
+    "secondary_sigma",
+    "secondary_rel",
+    "harmonic_dll_log",
+    "harmonic_amp_ratio",
+    "log1p_n_transits",
+    "frac_transits_positive",
+    "v_shape",
+    "flat_ratio",
+    "profile_secondary_rel",
+    "flux_skew",
+    "flux_kurtosis",
+    "dip_fraction",
+    "log10_flux_std",
+    "log10_abs_q01",
+    "log10_diff_rms"
+  ],
+  "models": {
+    "bls_baseline": {
+      "display_name": "BLS SNR baseline",
+      "uses_probabilities": false,
+      "threshold": 57.550302168527246,
+      "validation": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 57.550302168527246,
+        "roc_auc": 0.5277777777777778,
+        "pr_auc": 0.5267195767195767,
+        "accuracy": 0.6666666666666666,
+        "precision": 0.6,
+        "recall": 1.0,
+        "specificity": 0.3333333333333333,
+        "f1": 0.75,
+        "balanced_accuracy": 0.6666666666666666,
+        "confusion_matrix": [
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 0.4686147186147186,
+        "brier": null,
+        "log_loss": null,
+        "ece": null
+      },
+      "validation_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 1.0,
+        "false_positive_rate_on_quiet": 0.3333333333333333,
+        "host_vs_false_positive_roc_auc": 0.3888888888888889,
+        "host_vs_quiet_roc_auc": 0.6666666666666667,
+        "host_vs_false_positive_pr_auc": 0.6458333333333333,
+        "host_vs_quiet_pr_auc": 0.7345238095238095
+      },
+      "test": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 57.550302168527246,
+        "roc_auc": 0.8611111111111112,
+        "pr_auc": 0.8773809523809524,
+        "accuracy": 0.75,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "specificity": 0.5,
+        "f1": 0.8,
+        "balanced_accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 0.020562770562770564,
+        "brier": null,
+        "log_loss": null,
+        "ece": null
+      },
+      "test_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 1.0,
+        "false_positive_rate_on_quiet": 0.0,
+        "host_vs_false_positive_roc_auc": 0.7222222222222222,
+        "host_vs_quiet_roc_auc": 1.0,
+        "host_vs_false_positive_pr_auc": 0.8773809523809524,
+        "host_vs_quiet_pr_auc": 1.0
+      },
+      "description": "Blind BLS search over 0.8-10 d (15,466 trial periods, 7 durations; catalog periods not used). Score is the peak BLS SNR."
+    },
+    "feature_logistic": {
+      "display_name": "Engineered features + logistic",
+      "uses_probabilities": true,
+      "threshold": 0.5646137077896951,
+      "validation": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 0.5646137077896951,
+        "roc_auc": 0.5833333333333335,
+        "pr_auc": 0.5801587301587302,
+        "accuracy": 0.75,
+        "precision": 0.7142857142857143,
+        "recall": 0.8333333333333334,
+        "specificity": 0.6666666666666666,
+        "f1": 0.7692307692307693,
+        "balanced_accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            4,
+            2
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "roc_auc_permutation_p": 0.3495670995670996,
+        "brier": 0.2401094698616334,
+        "log_loss": 0.6754146259405017,
+        "ece": 0.07708633308991106
+      },
+      "validation_subgroups": {
+        "recall_host": 0.8333333333333334,
+        "false_positive_rate_on_koi_false_positives": 0.6666666666666666,
+        "false_positive_rate_on_quiet": 0.0,
+        "host_vs_false_positive_roc_auc": 0.33333333333333337,
+        "host_vs_quiet_roc_auc": 0.8333333333333334,
+        "host_vs_false_positive_pr_auc": 0.607936507936508,
+        "host_vs_quiet_pr_auc": 0.9444444444444444
+      },
+      "test": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 0.5646137077896951,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "f1": 1.0,
+        "balanced_accuracy": 1.0,
+        "confusion_matrix": [
+          [
+            6,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 0.0010822510822510823,
+        "brier": 0.16962253133221436,
+        "log_loss": 0.5285965994332583,
+        "ece": 0.4060315185938895
+      },
+      "test_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 0.0,
+        "false_positive_rate_on_quiet": 0.0,
+        "host_vs_false_positive_roc_auc": 1.0,
+        "host_vs_quiet_roc_auc": 1.0,
+        "host_vs_false_positive_pr_auc": 1.0,
+        "host_vs_quiet_pr_auc": 1.0
+      },
+      "selected_C": 0.01,
+      "C_grid": [
+        0.01,
+        0.03,
+        0.1,
+        0.3,
+        1.0,
+        3.0,
+        10.0
       ],
-      [
-        4,
-        0
-      ]
-    ],
-    "positive_count": 4,
-    "negative_count": 2
-  },
-  "feature_logistic": {
-    "roc_auc": 0.5,
-    "pr_auc": 0.7708333333333333,
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1": 0.0,
-    "balanced_accuracy": 0.5,
-    "brier": 0.22130371630191803,
-    "ece": 0.01599409182866418,
-    "threshold": 1.0,
-    "confusion_matrix": [
-      [
-        2,
-        0
+      "validation_trace": [
+        {
+          "C": 0.01,
+          "val_roc_auc": 0.5833333333333335,
+          "val_log_loss": 0.6754146259405017
+        },
+        {
+          "C": 0.03,
+          "val_roc_auc": 0.5555555555555557,
+          "val_log_loss": 0.7086049200208628
+        },
+        {
+          "C": 0.1,
+          "val_roc_auc": 0.5555555555555557,
+          "val_log_loss": 0.8176603881228942
+        },
+        {
+          "C": 0.3,
+          "val_roc_auc": 0.5555555555555557,
+          "val_log_loss": 0.9931769430073882
+        },
+        {
+          "C": 1.0,
+          "val_roc_auc": 0.5555555555555556,
+          "val_log_loss": 1.2838189778146878
+        },
+        {
+          "C": 3.0,
+          "val_roc_auc": 0.5555555555555556,
+          "val_log_loss": 1.6448601045521911
+        },
+        {
+          "C": 10.0,
+          "val_roc_auc": 0.5555555555555556,
+          "val_log_loss": 2.1334498255130865
+        }
       ],
-      [
-        4,
-        0
-      ]
-    ],
-    "positive_count": 4,
-    "negative_count": 2
+      "intercept": -0.004752338469283643,
+      "coefficients": {
+        "log10_bls_depth_ppm": 0.03999208312111922,
+        "bls_depth_snr": 0.027216003182743212,
+        "bls_period": 0.0064461590228695855,
+        "bls_duration": -0.005707088132354859,
+        "bls_duty_cycle": -0.02495868637079702,
+        "odd_even_sigma": -0.03178686170484607,
+        "odd_even_rel": -0.05422076782523671,
+        "secondary_sigma": 0.029702604377957957,
+        "secondary_rel": 0.046067220055788824,
+        "harmonic_dll_log": -0.04069751403561796,
+        "harmonic_amp_ratio": -0.04409942920957256,
+        "log1p_n_transits": -0.018938682568667226,
+        "frac_transits_positive": 0.04973919898482526,
+        "v_shape": -0.032506946020057284,
+        "flat_ratio": 0.05652648951855209,
+        "profile_secondary_rel": 0.0020061286257912,
+        "flux_skew": -0.061261527821021726,
+        "flux_kurtosis": 0.045287042830237934,
+        "dip_fraction": 0.055095997999934,
+        "log10_flux_std": 0.0066623523042082045,
+        "log10_abs_q01": 0.032870305959491516,
+        "log10_diff_rms": -0.008128275491802938
+      },
+      "description": "StandardScaler + L2 logistic regression (class_weight=balanced) on 22 star-level BLS, transit-shape and variability features; C tuned on validation ROC-AUC. Scaler fitted on training stars only."
+    },
+    "cnn_window": {
+      "display_name": "Window 1D CNN",
+      "uses_probabilities": true,
+      "threshold": 0.1882238047130938,
+      "validation": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 0.1882238047130938,
+        "roc_auc": 0.6666666666666667,
+        "pr_auc": 0.607936507936508,
+        "accuracy": 0.75,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "specificity": 0.5,
+        "f1": 0.8,
+        "balanced_accuracy": 0.75,
+        "confusion_matrix": [
+          [
+            3,
+            3
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 0.19696969696969696,
+        "brier": 0.21814584463384643,
+        "log_loss": 0.9447197837681872,
+        "ece": 0.2978343300742782
+      },
+      "validation_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 0.6666666666666666,
+        "false_positive_rate_on_quiet": 0.3333333333333333,
+        "host_vs_false_positive_roc_auc": 0.38888888888888895,
+        "host_vs_quiet_roc_auc": 0.9444444444444445,
+        "host_vs_false_positive_pr_auc": 0.6218253968253968,
+        "host_vs_quiet_pr_auc": 0.9761904761904762
+      },
+      "test": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": 0.1882238047130938,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "accuracy": 0.6666666666666666,
+        "precision": 0.6,
+        "recall": 1.0,
+        "specificity": 0.3333333333333333,
+        "f1": 0.75,
+        "balanced_accuracy": 0.6666666666666666,
+        "confusion_matrix": [
+          [
+            2,
+            4
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 0.0010822510822510823,
+        "brier": 0.07100579368594022,
+        "log_loss": 0.23370097266504006,
+        "ece": 0.12254178364151588
+      },
+      "test_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 1.0,
+        "false_positive_rate_on_quiet": 0.3333333333333333,
+        "host_vs_false_positive_roc_auc": 1.0,
+        "host_vs_quiet_roc_auc": 1.0,
+        "host_vs_false_positive_pr_auc": 1.0,
+        "host_vs_quiet_pr_auc": 1.0
+      },
+      "description": "Four-block 1D CNN on single 512-bin standardised 8-day windows (16/32/48/48 channels, dropout 0.3, 24,529 parameters); star probability is the unweighted mean of its window probabilities.",
+      "parameters": 24529,
+      "best_epoch": 24,
+      "epochs_run": 39,
+      "early_stopping": "maximise validation star ROC-AUC, tie-break lower validation star BCE, patience 15, max 80 epochs, seed 42",
+      "best_val_star_auc": 0.6666666666666667,
+      "window_level_secondary": {
+        "note": "Windows inherit their star's catalog label, so many windows from a host contain no transit. Window-level numbers are secondary and are not used for model selection; threshold fixed at 0.5.",
+        "validation": {
+          "n": 253,
+          "positives": 126,
+          "negatives": 127,
+          "threshold": 0.5,
+          "roc_auc": 0.6973503312085989,
+          "pr_auc": 0.6110211909812087,
+          "accuracy": 0.6996047430830039,
+          "precision": 0.6811594202898551,
+          "recall": 0.746031746031746,
+          "specificity": 0.6535433070866141,
+          "f1": 0.7121212121212122,
+          "balanced_accuracy": 0.6997875265591801,
+          "confusion_matrix": [
+            [
+              83,
+              44
+            ],
+            [
+              32,
+              94
+            ]
+          ],
+          "roc_auc_permutation_p": 0.0004997501249375312,
+          "brier": 0.25190282578449763,
+          "log_loss": 1.171900847963737,
+          "ece": 0.22465415504161018
+        },
+        "test": {
+          "n": 253,
+          "positives": 126,
+          "negatives": 127,
+          "threshold": 0.5,
+          "roc_auc": 0.9565054368203975,
+          "pr_auc": 0.9679933545211398,
+          "accuracy": 0.8735177865612648,
+          "precision": 0.8357142857142857,
+          "recall": 0.9285714285714286,
+          "specificity": 0.8188976377952756,
+          "f1": 0.8796992481203008,
+          "balanced_accuracy": 0.8737345331833521,
+          "confusion_matrix": [
+            [
+              104,
+              23
+            ],
+            [
+              9,
+              117
+            ]
+          ],
+          "roc_auc_permutation_p": 0.0004997501249375312,
+          "brier": 0.09281032378628326,
+          "log_loss": 0.30256068177057016,
+          "ece": 0.08894394501407832
+        }
+      }
+    },
+    "constant": {
+      "display_name": "Constant 0.5 (chance)",
+      "uses_probabilities": true,
+      "threshold": -0.5,
+      "validation": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": -0.5,
+        "roc_auc": 0.5,
+        "pr_auc": 0.5,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "f1": 0.6666666666666666,
+        "balanced_accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 1.0,
+        "brier": 0.25,
+        "log_loss": 0.6931471805599453,
+        "ece": 0.0
+      },
+      "validation_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 1.0,
+        "false_positive_rate_on_quiet": 1.0,
+        "host_vs_false_positive_roc_auc": 0.5,
+        "host_vs_quiet_roc_auc": 0.5,
+        "host_vs_false_positive_pr_auc": 0.6666666666666666,
+        "host_vs_quiet_pr_auc": 0.6666666666666666
+      },
+      "test": {
+        "n": 12,
+        "positives": 6,
+        "negatives": 6,
+        "threshold": -0.5,
+        "roc_auc": 0.5,
+        "pr_auc": 0.5,
+        "accuracy": 0.5,
+        "precision": 0.5,
+        "recall": 1.0,
+        "specificity": 0.0,
+        "f1": 0.6666666666666666,
+        "balanced_accuracy": 0.5,
+        "confusion_matrix": [
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "roc_auc_permutation_p": 1.0,
+        "brier": 0.25,
+        "log_loss": 0.6931471805599453,
+        "ece": 0.0
+      },
+      "test_subgroups": {
+        "recall_host": 1.0,
+        "false_positive_rate_on_koi_false_positives": 1.0,
+        "false_positive_rate_on_quiet": 1.0,
+        "host_vs_false_positive_roc_auc": 0.5,
+        "host_vs_quiet_roc_auc": 0.5,
+        "host_vs_false_positive_pr_auc": 0.6666666666666666,
+        "host_vs_quiet_pr_auc": 0.6666666666666666
+      },
+      "description": "Constant 0.5 score; chance-level reference."
+    }
   },
-  "cnn": {
-    "roc_auc": 0.375,
-    "pr_auc": 0.7333333333333333,
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1": 0.0,
-    "balanced_accuracy": 0.5,
-    "brier": 0.22471469640731812,
-    "ece": 0.04403177897135413,
-    "threshold": 1.0,
-    "confusion_matrix": [
-      [
-        2,
-        0
-      ],
-      [
-        4,
-        0
-      ]
-    ],
-    "positive_count": 4,
-    "negative_count": 2
-  },
-  "test_targets": [
-    "KIC 10264660",
-    "Kepler-1649"
-  ]
+  "test_predictions": [
+    {
+      "target": "KIC 4570949",
+      "kepid": 4570949,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 97.28412336167588,
+      "feature_logistic_prob": 0.5927460681765842,
+      "cnn_prob": 0.999998997558247,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 5683743",
+      "kepid": 5683743,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 93.99560750577396,
+      "feature_logistic_prob": 0.5733824608333196,
+      "cnn_prob": 0.9367453541074481,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 5728139",
+      "kepid": 5728139,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 165.93248020721117,
+      "feature_logistic_prob": 0.5887951838948238,
+      "cnn_prob": 0.7108145682584672,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 5780885",
+      "kepid": 5780885,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 264.6697261785065,
+      "feature_logistic_prob": 0.6094593352381726,
+      "cnn_prob": 0.997044373126257,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 6046540",
+      "kepid": 6046540,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 148.6264964195436,
+      "feature_logistic_prob": 0.6294135071740344,
+      "cnn_prob": 0.6687271304073787,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 6849046",
+      "kepid": 6849046,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 161.74649070139426,
+      "feature_logistic_prob": 0.6093653820407063,
+      "cnn_prob": 0.9725068041256496,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 6922244",
+      "kepid": 6922244,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 172.2545946060445,
+      "feature_logistic_prob": 0.6080227722300793,
+      "cnn_prob": 0.9998997478258043,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 7447200",
+      "kepid": 7447200,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 109.41481947611598,
+      "feature_logistic_prob": 0.2986149207800805,
+      "cnn_prob": 0.3432978251505466,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 7532973",
+      "kepid": 7532973,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 278.81502414286007,
+      "feature_logistic_prob": 0.5858901397376679,
+      "cnn_prob": 0.8103920519351959,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 7778437",
+      "kepid": 7778437,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 184.7387656189213,
+      "feature_logistic_prob": 0.5990199428750436,
+      "cnn_prob": 0.9390313455036708,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 7877496",
+      "kepid": 7877496,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 131.219779119454,
+      "feature_logistic_prob": 0.5984340094211333,
+      "cnn_prob": 0.6507340637700898,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 8191672",
+      "kepid": 8191672,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 228.49559298900283,
+      "feature_logistic_prob": 0.5827990354978824,
+      "cnn_prob": 0.99971813531149,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 8359498",
+      "kepid": 8359498,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 171.65339426789072,
+      "feature_logistic_prob": 0.6090233475316061,
+      "cnn_prob": 0.9851172963778178,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 9410930",
+      "kepid": 9410930,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 146.77628872079623,
+      "feature_logistic_prob": 0.6021247576377058,
+      "cnn_prob": 0.8391831186932645,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 9631995",
+      "kepid": 9631995,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 222.49102778605888,
+      "feature_logistic_prob": 0.6291648390482142,
+      "cnn_prob": 0.9932776859828404,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 9651668",
+      "kepid": 9651668,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 169.6067882210867,
+      "feature_logistic_prob": 0.6159684105373832,
+      "cnn_prob": 0.9999337111200605,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 9818381",
+      "kepid": 9818381,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 155.11589937052517,
+      "feature_logistic_prob": 0.5872476740214749,
+      "cnn_prob": 0.9933471253940037,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 10619192",
+      "kepid": 10619192,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 143.36931008208072,
+      "feature_logistic_prob": 0.5799865694353348,
+      "cnn_prob": 0.7928171455860138,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 10874614",
+      "kepid": 10874614,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 206.5698439313155,
+      "feature_logistic_prob": 0.6142883751185768,
+      "cnn_prob": 0.9999999943233672,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 11017901",
+      "kepid": 11017901,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 302.08640767707294,
+      "feature_logistic_prob": 0.45883872169647677,
+      "cnn_prob": 0.4078569504476729,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 11046458",
+      "kepid": 11046458,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 77.4384569805935,
+      "feature_logistic_prob": 0.589478042445122,
+      "cnn_prob": 0.9656311557406471,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 11359879",
+      "kepid": 11359879,
+      "group": "host",
+      "label": 1,
+      "split": "train",
+      "bls_power": 190.6334904148565,
+      "feature_logistic_prob": 0.620989217925015,
+      "cnn_prob": 0.9899772080508146,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 11517719",
+      "kepid": 11517719,
+      "group": "host",
+      "label": 1,
+      "split": "validation",
+      "bls_power": 233.2664130405395,
+      "feature_logistic_prob": 0.601506426094325,
+      "cnn_prob": 0.919384553318932,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 11804465",
+      "kepid": 11804465,
+      "group": "host",
+      "label": 1,
+      "split": "test",
+      "bls_power": 251.9691218495909,
+      "feature_logistic_prob": 0.6241795918277209,
+      "cnn_prob": 0.9999891406013852,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2157247",
+      "kepid": 2157247,
+      "group": "false_positive",
+      "label": 0,
+      "split": "test",
+      "bls_power": 98.06294255543096,
+      "feature_logistic_prob": 0.38299081666305834,
+      "cnn_prob": 0.2741653294790359,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2167444",
+      "kepid": 2167444,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 64.77720173963625,
+      "feature_logistic_prob": 0.32107953035786185,
+      "cnn_prob": 0.0024244668735870314,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2167890",
+      "kepid": 2167890,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 135.98219382118828,
+      "feature_logistic_prob": 0.5317946806546366,
+      "cnn_prob": 0.08482885600685786,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2445975",
+      "kepid": 2445975,
+      "group": "false_positive",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 131.64090078942567,
+      "feature_logistic_prob": 0.5492408461440554,
+      "cnn_prob": 0.033149784275641046,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2711114",
+      "kepid": 2711114,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 121.50547261732314,
+      "feature_logistic_prob": 0.5143784599061397,
+      "cnn_prob": 0.011724211076008422,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2997455",
+      "kepid": 2997455,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 102.2493411241854,
+      "feature_logistic_prob": 0.5511877641147267,
+      "cnn_prob": 0.13981769293812768,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3115480",
+      "kepid": 3115480,
+      "group": "false_positive",
+      "label": 0,
+      "split": "test",
+      "bls_power": 168.4242264621912,
+      "feature_logistic_prob": 0.5504679962023649,
+      "cnn_prob": 0.6344591776529948,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3335813",
+      "kepid": 3335813,
+      "group": "false_positive",
+      "label": 0,
+      "split": "test",
+      "bls_power": 150.7838433460706,
+      "feature_logistic_prob": 0.5545461165476907,
+      "cnn_prob": 0.4467361867427826,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3335816",
+      "kepid": 3335816,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 188.6468447442466,
+      "feature_logistic_prob": 0.5670892991307797,
+      "cnn_prob": 0.6062808462551662,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3338674",
+      "kepid": 3338674,
+      "group": "false_positive",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 282.1072971267481,
+      "feature_logistic_prob": 0.599967277859426,
+      "cnn_prob": 0.9984113999775478,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3347485",
+      "kepid": 3347485,
+      "group": "false_positive",
+      "label": 0,
+      "split": "train",
+      "bls_power": 583.6993907648106,
+      "feature_logistic_prob": 0.35945667810912674,
+      "cnn_prob": 0.4311885918889727,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3735634",
+      "kepid": 3735634,
+      "group": "false_positive",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 147.18248969851757,
+      "feature_logistic_prob": 0.6195607030573967,
+      "cnn_prob": 0.8525192392143336,
+      "feature_logistic_pred": 1,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 2013503",
+      "kepid": 2013503,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 17.947775004705296,
+      "feature_logistic_prob": 0.3154521998359112,
+      "cnn_prob": 0.0869659274106934,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 2422886",
+      "kepid": 2422886,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 5.028670540276621,
+      "feature_logistic_prob": 0.4119563525566969,
+      "cnn_prob": 0.009426966378338297,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 2425544",
+      "kepid": 2425544,
+      "group": "quiet",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 5.639095137138798,
+      "feature_logistic_prob": 0.4280827200627413,
+      "cnn_prob": 0.02768118284820091,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 2442862",
+      "kepid": 2442862,
+      "group": "quiet",
+      "label": 0,
+      "split": "test",
+      "bls_power": 8.081134551287091,
+      "feature_logistic_prob": 0.40609900741413174,
+      "cnn_prob": 0.02701559815821903,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 2714860",
+      "kepid": 2714860,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 12.41440645851999,
+      "feature_logistic_prob": 0.3489894245374323,
+      "cnn_prob": 0.025975186089497237,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3342210",
+      "kepid": 3342210,
+      "group": "quiet",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 300.04238165440194,
+      "feature_logistic_prob": 0.4367121493577232,
+      "cnn_prob": 0.41193680181389764,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 1
+    },
+    {
+      "target": "KIC 3439745",
+      "kepid": 3439745,
+      "group": "quiet",
+      "label": 0,
+      "split": "test",
+      "bls_power": 30.82675799500145,
+      "feature_logistic_prob": 0.3332572098329793,
+      "cnn_prob": 0.19209205891404832,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 1,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3534576",
+      "kepid": 3534576,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 17.234914725538857,
+      "feature_logistic_prob": 0.3292112619441597,
+      "cnn_prob": 0.013280093880547654,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3627253",
+      "kepid": 3627253,
+      "group": "quiet",
+      "label": 0,
+      "split": "validation",
+      "bls_power": 5.685784860938506,
+      "feature_logistic_prob": 0.36452510720561415,
+      "cnn_prob": 0.01820055027270601,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3642639",
+      "kepid": 3642639,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 13.144711346191809,
+      "feature_logistic_prob": 0.3400328893561221,
+      "cnn_prob": 0.010035404935479164,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3658493",
+      "kepid": 3658493,
+      "group": "quiet",
+      "label": 0,
+      "split": "test",
+      "bls_power": 8.370686331876183,
+      "feature_logistic_prob": 0.3334120377967992,
+      "cnn_prob": 0.024101282141848722,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    },
+    {
+      "target": "KIC 3965796",
+      "kepid": 3965796,
+      "group": "quiet",
+      "label": 0,
+      "split": "train",
+      "bls_power": 29.750035310409647,
+      "feature_logistic_prob": 0.3421388289720392,
+      "cnn_prob": 0.15031246955252506,
+      "feature_logistic_pred": 0,
+      "cnn_pred": 0,
+      "bls_pred": 0
+    }
+  ],
+  "runtime_seconds": 45.04881834983826
 }

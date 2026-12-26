@@ -1,0 +1,23 @@
+feature,coefficient,abs_coefficient,description
+flux_skew,-0.061261527821021726,0.061261527821021726,skewness of the full-quarter flattened flux
+flat_ratio,0.05652648951855209,0.05652648951855209,median in-transit phase-profile depth divided by its peak (box ~ 1)
+dip_fraction,0.055095997999934,0.055095997999934,fraction of cadences below median - 5 robust sigma
+odd_even_rel,-0.05422076782523671,0.05422076782523671,|odd-even depth difference| / (odd+even depth)
+frac_transits_positive,0.04973919898482526,0.04973919898482526,fraction of individual transits with positive log-likelihood
+secondary_rel,0.046067220055788824,0.046067220055788824,phase-0.5 depth divided by primary BLS depth
+flux_kurtosis,0.045287042830237934,0.045287042830237934,excess kurtosis of the full-quarter flattened flux
+harmonic_amp_ratio,-0.04409942920957256,0.04409942920957256,best-fit sinusoidal amplitude divided by BLS depth
+harmonic_dll_log,-0.04069751403561796,0.04069751403561796,signed log10(1+|delta log-likelihood|) for sinusoid vs transit fit
+log10_bls_depth_ppm,0.03999208312111922,0.03999208312111922,log10 of the BLS best-fit transit depth in ppm
+log10_abs_q01,0.032870305959491516,0.032870305959491516,log10 of |1st percentile of flux - 1| (deepest dips)
+v_shape,-0.032506946020057284,0.032506946020057284,phase-profile width at half depth divided by BLS duration (box ~ 1)
+odd_even_sigma,-0.03178686170484607,0.03178686170484607,|odd-even depth difference| / combined uncertainty
+secondary_sigma,0.029702604377957957,0.029702604377957957,phase-0.5 depth divided by its uncertainty (signed)
+bls_depth_snr,0.027216003182743212,0.027216003182743212,BLS depth divided by its point-to-point-scatter uncertainty
+bls_duty_cycle,-0.02495868637079702,0.02495868637079702,BLS duration divided by period
+log1p_n_transits,-0.018938682568667226,0.018938682568667226,log1p of transits with at least 3 cadences in transit
+log10_diff_rms,-0.008128275491802938,0.008128275491802938,log10 RMS of first differences / sqrt(2) (point-to-point noise)
+log10_flux_std,0.0066623523042082045,0.0066623523042082045,log10 standard deviation of the full-quarter flux
+bls_period,0.0064461590228695855,0.0064461590228695855,"BLS best-fit period in days (blind search, catalog period not used)"
+bls_duration,-0.005707088132354859,0.005707088132354859,BLS best-fit transit duration in days
+profile_secondary_rel,0.0020061286257912,0.0020061286257912,phase-profile dip near phase +/-0.5 divided by primary peak

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "exoplanet-finder"
-version = "0.1.0"
-description = "Leakage-safe Kepler transit detection with BLS, features and a 1D CNN."
+version = "0.2.0"
+description = "Kepler transit-vetting benchmark (blind BLS, 22 features + logistic, 1D CNN) with an offline Streamlit console."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

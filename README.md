@@ -1,82 +1,107 @@
-# Exoplanet Finder
+# Exoplanet Finder — Kepler Vetting Console
 
-[![Exoplanet Finder checks](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml)
+[![CI](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/release-v0.2.0-ffb454)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/releases/tag/v0.2.0)
+[![License: MIT](https://img.shields.io/badge/code-MIT-5fd4ff)](LICENSE)
 
-**A leakage-safe Kepler light-curve prototype comparing BLS, window features and a 1D CNN on real NASA/MAST data.**
+**48 real Kepler stars, one long-cadence quarter each, a blind Box Least Squares search, 22 star-level features, and a 1D CNN — judged only on stars that never touched the scaler, the fit, or the network.**
 
-![Exoplanet Finder dashboard](docs/assets/dashboard.png)
+![Kepler Vetting Console](docs/assets/dashboard.png)
+
+> **v0.2.0 rebuild.** The first release (v0.1.0) scored 6 targets / 14 windows and caught zero held-out hosts. v0.2.0 replaces it with a 48-star, 1,014-window benchmark, a corrected science pipeline, exact permutation p-values and a rebuilt Streamlit cockpit. The old tag and release remain in the history.
 
 ## At a glance
 
-| Result | BLS | Features + logistic | 1D CNN |
-|---|---:|---:|---:|
-| ROC-AUC | 0.000 | 0.500 | 0.375 |
-| PR-AUC | 0.667 | 0.771 | 0.733 |
-| Precision at 5% validation-FPR rule | 0.000 | 0.000 | 0.000 |
-| Recall at 5% validation-FPR rule | 0.000 | 0.000 | 0.000 |
-| F1 | 0.000 | 0.000 | 0.000 |
-| Balanced accuracy | 0.500 | 0.500 | 0.500 |
-| Brier score | 0.345 | 0.221 | 0.225 |
-| ECE | 0.577 | 0.016 | 0.044 |
+Star-level test split, **n = 12** (6 confirmed hosts · 3 KOI false positives · 3 quiet stars). Every model uses the same rule: choose the threshold that maximises balanced accuracy on the 12 validation stars (ties → higher F1, then the midpoint of the winning interval). Test stars were scored once.
 
-The result is a small research baseline, not a planet-discovery claim. The 1D CNN slightly trails the feature baseline on PR-AUC and both are weak on held-out recall.
+| Model | Val ROC-AUC | Test ROC-AUC | Test PR-AUC | Test bal. acc. | Test Brier | Test ECE | Test perm. p |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BLS SNR baseline (no training) | 0.528 | 0.861 | 0.877 | 0.750 | — | — | 0.0206 |
+| 22 features + L2 logistic (C = 0.01) | 0.583 | 1.000 | 1.000 | 1.000 | 0.170 | 0.406 | 0.0011 |
+| Window 1D CNN (24,529 params) | 0.667 | 1.000 | 1.000 | 0.667 | 0.071 | 0.123 | 0.0011 |
+| Constant 0.5 (chance reference) | 0.500 | 0.500 | 0.500 | 0.500 | 0.250 | 0.000 | 1.000 |
 
-## Decision
+Brier, log loss and ECE are only reported for probability outputs; BLS SNR is an uncalibrated detection statistic. The one-sided ROC-AUC permutation p-value enumerates all 924 label assignments for 6 positives vs 6 negatives, so the smallest attainable exact test value is 1/924 ≈ 0.0011.
 
-Use the app to inspect real targets and compare methods. The benchmark is intended to rank candidate light curves for review. It should not automatically classify an observation as a planet or trigger telescope follow-up.
+### Read the perfect test score carefully
+
+- **Validation is harder than test.** The validation ROC-AUC is 0.583 (logistic) and 0.667 (CNN). The test split is 12 stars; one star moves a cohort rate by 1/6 or 1/3. Treat the test column as a small-sample confirmation, not proof of generalisation.
+- **Ranking and thresholding are different problems.** The CNN ranks all 6 test hosts above all 6 test negatives (ROC-AUC 1.000), but at its validation-selected threshold (0.188) it flags 4 of 6 test negatives, giving balanced accuracy 0.667. The logistic model's threshold (0.565) flags none of the 6 negatives.
+- **Good ranking is not good calibration.** The logistic model has test ECE 0.406 and Brier 0.170; the CNN is better calibrated (ECE 0.123, Brier 0.071). Read outputs as review-priority scores, not literal probabilities of a planet.
+- **KOI false positives are the hard negative.** On validation both learned models flag 2 of 3 KOI false positives. On test the CNN flags all 3 KOI false positives plus quiet star KIC 3439745 at its validation threshold.
+- **Quiet is a pseudo-label.** "Quiet" means no KOI in the NASA Exoplanet Archive cumulative table, not a guarantee of an empty sky. Validation quiet star **KIC 3342210** still shows blind BLS power 300.0 at depth 10,669 ppm.
 
 ## Data
 
-- **Confirmed hosts:** 3 targets from the NASA Exoplanet Archive `ps` table: Kepler-10, Kepler-22 and Kepler-1649.
-- **Controls:** 3 KIC targets without a selected confirmed-planet association: KIC 757450, KIC 6032981 and KIC 10264660.
-- **Source:** NASA MAST/Kepler light curves accessed through `lightkurve`, plus NASA Exoplanet Archive TAP.
-- **Snapshot:** 6 targets, 14 eight-day windows, 512 samples per window.
-- **License:** Public-domain US government NASA/MAST data; see the [data card](docs/data_card.md).
+All data are real NASA public data; no synthetic light curves or injected labels are used.
 
-The controls are catalog negatives, not proof of no undiscovered planet or absence of catalog false positives.
+| Cohort | Stars | Label | Selection rule |
+|---|---:|---:|---|
+| Confirmed host | 24 | 1 | Deepest unique CONFIRMED KOIs (cumulative table), period 1–8 d, depth 800–30,000 ppm, Kp 11.5–14.5 |
+| KOI false positive | 12 | 0 | First 12 unique FALSE POSITIVE KOIs by KIC, period 1–8 d, depth 3,000–30,000 ppm, Kp 11.5–14.5 |
+| Quiet (no KOI) | 12 | 0 | Kepler DR25 stellar stars with no KOI in the cumulative table, Kp 13.2–14.5, T<sub>eff</sub> 5,200–6,200 K, log g 4.1–4.6 |
+
+- **Light curves:** one full Kepler long-cadence quarter per star via MAST/`lightkurve` (preferred Q6, else the next available full quarter; Q4–Q7 in this snapshot). Each curve is cleaned (`remove_nans`), median-normalised, 10σ outlier-clipped and flattened with a 401-cadence Savitzky–Golay filter. 4,108–4,486 cadences per star (~90 days).
+- **Windows:** overlapping 8-day windows every 4 days → 21–22 windows per star, **1,014 windows** total (506 labelled host, 508 non-host). Each window is binned to **512** uniform bins (empty bins interpolated) and standardised by its **own median and MAD**.
+- **Snapshot:** `data/processed/` (catalog, stars, windows, curves, metadata) is committed; raw FITS/CSV downloads stay gitignored. Metadata records input SHA-256 hashes.
+
+Sources: NASA Exoplanet Archive TAP (`cumulative`, `keplerstellar`) and MAST/Kepler. Full details and caveats: [data card](docs/data_card.md).
 
 ## Method
 
-1. Stitch-free pipeline: download one Kepler quarter per target.
-2. Remove NaNs, normalize, remove 5-sigma outliers and flatten with a 401-cadence Savitzky-Golay window.
-3. Build 8-day windows resampled to 512 bins.
-4. Split strictly by target: train = Kepler-10/KIC 757450, validation = Kepler-22/KIC 6032981, test = Kepler-1649/KIC 10264660.
-5. Compare BLS maximum power, 10-window statistical features with balanced logistic regression, and a two-block 1D ConvNet.
-6. Select the threshold on validation at an approximate 5% false-positive rate, then evaluate once on test.
+1. **Blind BLS search.** Period grid 0.8–10 d (frequency factor 20 → 15,466 periods; 7 durations 0.03–0.22 d; `dy` = constant point-to-point scatter `std(diff(flux))/√2`; SNR objective). Catalog periods and depths are never model inputs; they are display metadata only.
+2. **22 star-level features.** BLS depth/SNR/period/duration/duty cycle, odd–even depth tests, secondary-eclipse tests, harmonic sinusoid fit, transit consistency, phase-profile shape (V-shape, flat-bottom ratio, profile secondary), and full-quarter flux distribution/noise descriptors.
+3. **Four rungs.**
+   - **BLS SNR baseline:** peak blind BLS power, no training.
+   - **22 features + logistic:** `StandardScaler` fit on training stars only + class-balanced L2 logistic regression; regularisation `C` chosen from {0.01, 0.03, 0.1, 0.3, 1, 3, 10} by validation ROC-AUC (selected **C = 0.01**).
+   - **Window 1D CNN:** four convolutional blocks (16/32/48/48 channels, batch norm, pooling, dropout 0.3, **24,529 parameters**) over single 512-bin windows; a star's score is the unweighted mean of its window probabilities; early stopping on validation star ROC-AUC (best epoch 24 of 39).
+   - **Constant 0.5:** chance reference.
+4. **One verdict rule.** Threshold = maximum balanced accuracy on the 12 validation stars; ties broken by F1, then the median of the winning threshold interval. No model gets a bespoke threshold.
+5. **One test pass.** Test stars are scored once at the fixed thresholds; exact permutation p-values and subgroup error rates are reported alongside.
 
-## What works
+### Leakage controls
 
-- The app and full pipeline run offline after `uv sync` and committed artifacts are present.
-- The split is explicit and target-disjoint.
-- The same held-out sample is used for all three models.
-- BLS, feature, CNN and test labels are committed as measured artifacts.
+- Star-level split, stratified by cohort, 50/25/25 seed 42 → 24 train / 12 validation / 12 test stars; zero stars shared between splits.
+- Scaler and logistic fit on training stars only; `C` chosen on validation only; CNN epoch chosen on validation only; test never used for any choice.
+- Window labels inherit their star's catalog label; window-level CNN metrics are secondary and never used for selection.
+- Raw catalog period/depth are excluded from every model input.
+- Committed artifacts (`reports/star_predictions.csv`, `metrics.json`) are re-checked in pytest against the validation-selected thresholds.
 
-## What does not
+## The cockpit
 
-- The snapshot is only 6 targets and 14 windows.
-- Held-out recall is zero at the validation-selected threshold.
-- The control label is catalog-based.
-- No injection/recovery study, transit-parameter-independent phase labeling or bootstrap uncertainty is included.
+`app.py` is an offline four-tab **Kepler Vetting Console** reading only committed artifacts:
+
+- **Overview** — headline benchmark, real host vs false-positive signal specimens, blind BLS separation plot with validation threshold, field notes and pipeline.
+- **Signal explorer** — pick any of the 48 stars (cohort filter + target select), see blind BLS ephemeris, per-model verdict tiles, the full-quarter light curve with the selected 8-day window shaded, the selected window, the phase-folded curve at the blind BLS period, a 22-feature z-score audit against training hosts, and the window-by-window CNN scan.
+- **Benchmark lab** — choose a rung, drag the decision threshold and watch validation/test confusion matrices and metrics recompute live from committed star scores; ROC and precision–recall curves, subgroup error table and calibration table.
+- **Method & limits** — full pipeline, leakage controls, provenance commands, feature dictionary and explicit limitations.
 
 ## Quickstart
 
-### Local
-
 ```powershell
 uv sync --locked --python 3.11
-uv run --locked streamlit run app.py --server.address=127.0.0.1
+uv run --locked streamlit run app.py
 ```
 
-### Download and reproduce
+Open `http://localhost:8501`. The app needs no network access.
+
+### Reproduce from scratch
 
 ```powershell
+uv sync --locked --extra dev --python 3.11
 uv run --locked python scripts/download_data.py
 uv run --locked python scripts/build_features.py
 uv run --locked python scripts/train_models.py
 uv run --locked python scripts/make_report.py
 ```
 
-The app starts from committed `data/processed`, `models` and `reports` artifacts. It does not require network access.
+### Verify
+
+```powershell
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest -q
+```
 
 ### Docker
 
@@ -85,44 +110,56 @@ docker build -t exoplanet-finder .
 docker run --rm -p 8501:8501 exoplanet-finder
 ```
 
-Open `http://localhost:8501`.
-
-## Verification
+### Screenshot (optional, dev machine)
 
 ```powershell
-uv run --locked pytest -q
-uv run --locked ruff check .
-uv run --locked ruff format --check .
+python scripts/capture_screenshot.py
 ```
+
+## What this does not prove
+
+- **Small sample.** 48 stars total; 12 test stars (6 hosts, 3 KOI false positives, 3 quiet). Exact permutation p-values are shown because asymptotic confidence intervals would be misleading at this size.
+- **Catalog labels, not injected truth.** KOI false positives are a mixed class (eclipsing binaries, blends, odd–even impostors); "quiet" is catalog absence, not proof of no transit.
+- **One quarter, one cadence.** No multi-quarter stitching, short-cadence photometry, centroid or pixel-level vetting, and no transit injection–recovery study.
+- **No discovery claim.** This is a leakage-controlled decision-support benchmark. No new planet is claimed and no telescope follow-up should be triggered from these scores.
 
 ## Report and docs
 
-- [Executive PDF](reports/exoplanet_finder_executive_brief.pdf)
+- [Executive brief (PDF)](reports/exoplanet_finder_executive_brief.pdf)
 - [Data card](docs/data_card.md)
 - [Model card](docs/model_card.md)
 - [Evaluation protocol](docs/evaluation_protocol.md)
-- [Business/decision case](docs/business_case.md)
+- [Business / decision case](docs/business_case.md)
+- [Changelog](CHANGELOG.md)
 
 ## Repository map
 
 ```text
-app.py                         Streamlit cockpit
-src/exoplanet_finder/          Data and package helpers
-scripts/download_data.py       Public-source download
-scripts/build_features.py      Window and feature snapshot
-scripts/train_models.py        By-target model benchmark
-scripts/make_report.py         Executive PDF
-data/processed/                Committed compact snapshot
-models/                        Trained offline artifacts
-reports/metrics.json           Reproducible measured metrics
-tests/                         pytest coverage
+app.py                                  Streamlit console (4 tabs)
+src/exoplanet_finder/
+  config.py                             fixed experiment parameters
+  data.py                               catalog validation, star-level splits, loaders
+  features.py                           blind BLS, 22 star features, window resampling
+  model.py                              1D CNN, training and star-level evaluation
+  metrics.py                            threshold rule, metrics, exact/permutation AUC p, calibration
+  ui.py / explorer.py / benchmark.py    design system and tab renderers
+scripts/download_data.py                NASA TAP selection + MAST light curves
+scripts/build_features.py               cleaning, windows, features → data/processed
+scripts/train_models.py                 three rungs + chance → models/ and reports/
+scripts/make_report.py                  charts and 5-page executive PDF
+scripts/capture_screenshot.py           Playwright screenshot of the live app
+data/processed/                         committed compact snapshot (48 stars, 1,014 windows)
+models/                                 feature_logistic.joblib, transit_cnn.pt
+reports/                                metrics.json, predictions, coefficients, history, PDF, charts
+tests/                                  32 tests: data, metrics, pipeline, CNN, app smoke test
+docs/                                   cards, evaluation protocol, dashboard screenshot
 ```
 
-## Citations
+## Citations and licenses
 
-- NASA Exoplanet Archive. Confirmed planet catalog data.
-- NASA Kepler mission and MAST. Kepler light-curve products.
-- Astropy Collaboration. Astropy and `astropy.timeseries.BoxLeastSquares`.
-- Lightkurve Collaboration. `lightkurve`.
+- NASA Exoplanet Archive (Caltech/IPAC) — `cumulative` and `keplerstellar` tables via TAP.
+- NASA Kepler mission / MAST archive — long-cadence light curves via `lightkurve`.
+- Astropy Collaboration — `astropy.timeseries.BoxLeastSquares`; Lightkurve Collaboration.
+- Code: MIT (see [LICENSE](LICENSE)). Data: NASA public data; credit NASA, MAST and the NASA Exoplanet Archive and follow their terms.
 
 See [CITATION.cff](CITATION.cff).
