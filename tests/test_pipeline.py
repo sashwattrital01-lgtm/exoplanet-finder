@@ -196,12 +196,22 @@ def test_streamlit_app_loads_without_exception() -> None:
     app.run()
     assert not app.exception, [error.value for error in app.exception]
     assert not app.error
-    assert len(app.tabs) == 4
-    text = "\n".join(item.value for item in app.markdown)
-    for expected in (
-        "Separating real transits",
-        "From archive to verdict",
-        "What this benchmark does not prove",
-        "Where the separation comes from",
-    ):
-        assert expected in text
+    assert [tab.label for tab in app.tabs] == [
+        "Signals",
+        "Recovery",
+        "Scores",
+        "Overview",
+        "Method",
+    ]
+    assert app.selectbox(key="explorer_cohort").value == "All cohorts"
+    for view, expected in [
+        ("Overview", ("Separating real transits", "Where the separation comes from")),
+        ("Method", ("From archive to verdict", "What this benchmark does not prove")),
+    ]:
+        alternate = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90)
+        alternate.query_params["view"] = view
+        alternate.run()
+        assert not alternate.exception and not alternate.error
+        text = "\n".join(item.value for item in alternate.markdown)
+        for phrase in expected:
+            assert phrase in text

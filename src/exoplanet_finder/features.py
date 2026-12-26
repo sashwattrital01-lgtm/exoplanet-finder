@@ -149,22 +149,8 @@ def phase_profile_features(
     }
 
 
-def bls_features(
-    time: np.ndarray,
-    flux: np.ndarray,
-    config: Config = CONFIG,
-) -> dict:
-    """Run a blind BLS search and derive star-level transit and shape features.
-
-    The catalog period is never used: the period grid is the same for every
-    star (0.8-10 days, frequency factor 20).  ``flux`` should be the cleaned,
-    flattened light curve around 1.0.
-    """
-
-    time = np.asarray(time, dtype=float)
-    y = np.asarray(flux, dtype=float) - 1.0
-    valid = np.isfinite(time) & np.isfinite(y)
-    time, y = time[valid], y[valid]
+def blind_search(time: np.ndarray, y: np.ndarray, config: Config = CONFIG):
+    """Scan the full period and duration grid on finite, baseline-subtracted flux."""
     durations = np.asarray(config.bls_durations, dtype=float)
     # Astropy's unweighted BLS assumes unit variance, which makes depth errors
     # and SNR depend on the flux units.  Supply a constant photometric error
@@ -178,6 +164,26 @@ def bls_features(
         frequency_factor=config.bls_frequency_factor,
     )
     power = bls.power(periods, durations, objective="snr")
+    return bls, power, point_sigma
+
+
+def bls_features(
+    time: np.ndarray,
+    flux: np.ndarray,
+    config: Config = CONFIG,
+) -> dict:
+    """Run a blind BLS search and derive star-level transit and shape features.
+
+    The blind grid follows the same rule for every star (0.8-10 days, frequency
+    factor 20). The number of trials depends on each observing span.  ``flux`` should be the cleaned,
+    flattened light curve around 1.0.
+    """
+
+    time = np.asarray(time, dtype=float)
+    y = np.asarray(flux, dtype=float) - 1.0
+    valid = np.isfinite(time) & np.isfinite(y)
+    time, y = time[valid], y[valid]
+    bls, power, point_sigma = blind_search(time, y, config)
     best = int(np.argmax(power.power))
     period = float(power.period[best])
     duration = float(power.duration[best])
@@ -218,6 +224,7 @@ def bls_features(
     signed_log_dll = float(np.sign(harmonic_dll) * np.log10(1.0 + abs(harmonic_dll)))
     return {
         "bls_period": period,
+        "n_periods": len(power.period),
         "bls_t0": t0,
         "bls_duration": duration,
         "bls_power": best_power,

@@ -948,7 +948,7 @@ wheels = [
 
 [[package]]
 name = "exoplanet-finder"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "astropy" },
@@ -988,7 +988,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "scikit-learn", specifier = ">=1.5" },
     { name = "scipy", specifier = ">=1.12" },
-    { name = "streamlit", specifier = ">=1.57" },
+    { name = "streamlit", specifier = ">=1.69" },
     { name = "torch", specifier = ">=2.2" },
 ]
 provides-extras = ["dev"]

@@ -1,4 +1,4 @@
-# Data card — Kepler Vetting Console v0.2.0
+# Data card — Kepler Vetting Console v0.3.0
 
 ## Sources
 
@@ -55,4 +55,4 @@ Source-input hashes recorded at feature-build time: raw catalog `d196def96548c45
 
 ## Known gaps
 
-No transit injection–recovery, no multi-quarter stitching, no short-cadence photometry, no pixel/centroid vetting, no Gaia contamination check, no alternative-label sensitivity analysis. The quiet cohort is a catalog-absence pseudo-label.
+The Recovery tab simulates dips on a copy after flattening. None of these trials enter the benchmark. No multi-quarter stitching, no short-cadence photometry, no pixel/centroid vetting, no Gaia contamination check, no alternative-label sensitivity analysis. The quiet cohort is a catalog-absence pseudo-label.

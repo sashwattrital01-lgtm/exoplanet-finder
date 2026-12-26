@@ -70,6 +70,7 @@ def build(
     curve_flux: list[np.ndarray] = []
     curve_index: list[np.ndarray] = []
     per_target_windows: dict[str, int] = {}
+    period_counts: dict[str, int] = {}
 
     total = len(catalog)
     for position, row in enumerate(catalog.itertuples(index=False)):
@@ -77,6 +78,7 @@ def build(
         target = str(row.target)
         time, flux = load_lightcurve(lightcurve_path(raw_dir, kepid))
         bls = bls_features(time, flux, config=config)
+        period_counts[target] = bls.pop("n_periods")
         variability = variability_features(flux)
         features = {**bls, **variability}
         windows, starts = build_windows(time, flux, config=config)
@@ -148,7 +150,7 @@ def build(
     splits = split_summary(catalog)
     raw_manifest_path = raw_dir / "download_manifest.json"
     metadata = {
-        "schema_version": "0.2.0",
+        "schema_version": "0.3.0",
         "created_utc": datetime.now(UTC).isoformat(),
         "seed": int(seed),
         "bins": int(config.bins),
@@ -187,7 +189,7 @@ def build(
             "frequency_factor": config.bls_frequency_factor,
             "durations_days": list(config.bls_durations),
             "dy": "constant point-to-point scatter std(diff(flux))/sqrt(2)",
-            "n_periods_per_star": 15466,
+            "n_periods_by_target": period_counts,
         },
         "window_cleaning": (
             "Each 8-day window is binned to 512 uniform bins (mean per bin, empty bins "

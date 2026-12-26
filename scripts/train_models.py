@@ -192,7 +192,7 @@ def run(
         probabilities=False,
         extra={
             "description": (
-                "Blind BLS search over 0.8-10 d (15,466 trial periods, 7 durations; catalog "
+                "Blind BLS search over 0.8-10 d (span-dependent grid, 7 durations; catalog "
                 "periods not used). Score is the peak BLS SNR."
             ),
         },

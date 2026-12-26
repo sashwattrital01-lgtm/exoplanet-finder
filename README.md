@@ -1,14 +1,14 @@
 # Exoplanet Finder — Kepler Vetting Console
 
 [![CI](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/badge/release-v0.2.0-ffb454)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/releases/tag/v0.2.0)
+[![Release](https://img.shields.io/badge/release-v0.3.0-ffb454)](https://github.com/sashwattrital01-lgtm/exoplanet-finder/releases/tag/v0.3.0)
 [![License: MIT](https://img.shields.io/badge/code-MIT-5fd4ff)](LICENSE)
 
 **48 real Kepler stars, one long-cadence quarter each, a blind Box Least Squares search, 22 star-level features, and a 1D CNN — judged only on stars that never touched the scaler, the fit, or the network.**
 
 ![Kepler Vetting Console](docs/assets/dashboard.png)
 
-> **v0.2.0 rebuild.** The first release (v0.1.0) scored 6 targets / 14 windows and caught zero held-out hosts. v0.2.0 replaces it with a 48-star, 1,014-window benchmark, a corrected science pipeline, exact permutation p-values and a rebuilt Streamlit cockpit. The old tag and release remain in the history.
+**New in v0.3.0**  ·  Open a real Kepler light curve, add a simulated dip to a copy of a control star, then check what a blind search recovers. The published 48-star benchmark and its held-out predictions remain unchanged.
 
 ## At a glance
 
@@ -49,7 +49,7 @@ Sources: NASA Exoplanet Archive TAP (`cumulative`, `keplerstellar`) and MAST/Kep
 
 ## Method
 
-1. **Blind BLS search.** Period grid 0.8–10 d (frequency factor 20 → 15,466 periods; 7 durations 0.03–0.22 d; `dy` = constant point-to-point scatter `std(diff(flux))/√2`; SNR objective). Catalog periods and depths are never model inputs; they are display metadata only.
+1. **Blind BLS search.** Period grid 0.8–10 d (frequency factor 20, 15,303–17,173 trial periods depending on observing span; 7 durations 0.03–0.22 d; `dy` = constant point-to-point scatter `std(diff(flux))/√2`; SNR objective). Catalog periods and depths are never model inputs; they are display metadata only.
 2. **22 star-level features.** BLS depth/SNR/period/duration/duty cycle, odd–even depth tests, secondary-eclipse tests, harmonic sinusoid fit, transit consistency, phase-profile shape (V-shape, flat-bottom ratio, profile secondary), and full-quarter flux distribution/noise descriptors.
 3. **Four rungs.**
    - **BLS SNR baseline:** peak blind BLS power, no training.
@@ -69,12 +69,23 @@ Sources: NASA Exoplanet Archive TAP (`cumulative`, `keplerstellar`) and MAST/Kep
 
 ## The cockpit
 
-`app.py` is an offline four-tab **Kepler Vetting Console** reading only committed artifacts:
+The **Kepler Vetting Console** runs offline once dependencies are installed. Each tab loads on demand. Copy the URL to share the current signal or experiment settings.
 
-- **Overview** — headline benchmark, real host vs false-positive signal specimens, blind BLS separation plot with validation threshold, field notes and pipeline.
-- **Signal explorer** — pick any of the 48 stars (cohort filter + target select), see blind BLS ephemeris, per-model verdict tiles, the full-quarter light curve with the selected 8-day window shaded, the selected window, the phase-folded curve at the blind BLS period, a 22-feature z-score audit against training hosts, and the window-by-window CNN scan.
-- **Benchmark lab** — choose a rung, drag the decision threshold and watch validation/test confusion matrices and metrics recompute live from committed star scores; ROC and precision–recall curves, subgroup error table and calibration table.
-- **Method & limits** — full pipeline, leakage controls, provenance commands, feature dictionary and explicit limitations.
+- **Signals** opens a real quarter of flattened flux. Choose a cohort and star, move the eight-day window and inspect the phase fold, model scores and 22 features. Download the observed curve as CSV.
+- **Recovery** lets you run the experiment below on any of 12 control stars.
+- **Scores** shows how a decision threshold changes the validation and test confusion matrices. The published thresholds stay fixed.
+- **Overview** compares the four scoring methods and shows examples of genuine transits and catalog false positives.
+- **Method** covers data provenance, training controls and limitations.
+
+### Run a recovery trial
+
+![A 3.2-day injected transit and the original observations, with both period searches](docs/assets/recovery.png)
+
+1. In **Recovery**, use the default KIC 2422886 star and set depth to 0 ppm. Both searches give the same peak.
+2. Set the depth to 350 ppm, period to 3.2 days, duration to 3 hours and first center to 25% of an orbit. On the included light curve, the blind search recovers **3.2003 days**. Try reducing the depth until another peak wins.
+3. Export the fit summary, the paired observations or the full search grid. Revisit the same case using the address bar.
+
+The experiment subtracts a box from observed, already flattened samples. It runs the same blind Box Least Squares (BLS) search on the original curve and the altered copy. Recovery requires agreement within 1% in period and at least 0.50 F1 overlap in the affected timestamps. A matching original peak is flagged separately. Half and double periods are reported as possible aliases. A control star has no listed Kepler Object of Interest (KOI) and can still contain real signals. This test covers only the search stage, with no model retraining, population completeness estimate or discovery claim.
 
 ## Quickstart
 
@@ -120,7 +131,7 @@ python scripts/capture_screenshot.py
 
 - **Small sample.** 48 stars total; 12 test stars (6 hosts, 3 KOI false positives, 3 quiet). Exact permutation p-values are shown because asymptotic confidence intervals would be misleading at this size.
 - **Catalog labels, not injected truth.** KOI false positives are a mixed class (eclipsing binaries, blends, odd–even impostors); "quiet" is catalog absence, not proof of no transit.
-- **One quarter, one cadence.** No multi-quarter stitching, short-cadence photometry, centroid or pixel-level vetting, and no transit injection–recovery study.
+- **One quarter, one cadence.** No multi-quarter stitching, short-cadence photometry, centroid or pixel-level vetting, and no population-level recovery study.
 - **No discovery claim.** This is a leakage-controlled decision-support benchmark. No new planet is claimed and no telescope follow-up should be triggered from these scores.
 
 ## Report and docs
@@ -135,11 +146,12 @@ python scripts/capture_screenshot.py
 ## Repository map
 
 ```text
-app.py                                  Streamlit console (4 tabs)
+app.py                                  Streamlit console (5 tabs)
 src/exoplanet_finder/
   config.py                             fixed experiment parameters
   data.py                               catalog validation, star-level splits, loaders
   features.py                           blind BLS, 22 star features, window resampling
+  recovery.py / lab.py                  blind control experiment and linked charts
   model.py                              1D CNN, training and star-level evaluation
   metrics.py                            threshold rule, metrics, exact/permutation AUC p, calibration
   ui.py / explorer.py / benchmark.py    design system and tab renderers
@@ -151,7 +163,7 @@ scripts/capture_screenshot.py           Playwright screenshot of the live app
 data/processed/                         committed compact snapshot (48 stars, 1,014 windows)
 models/                                 feature_logistic.joblib, transit_cnn.pt
 reports/                                metrics.json, predictions, coefficients, history, PDF, charts
-tests/                                  32 tests: data, metrics, pipeline, CNN, app smoke test
+tests/                                  data, metrics, recovery, CNN and app regression tests
 docs/                                   cards, evaluation protocol, dashboard screenshot
 ```
 

@@ -4,7 +4,14 @@ primaryColor = "#ffb454"
 backgroundColor = "#070b13"
 secondaryBackgroundColor = "#0d1524"
 textColor = "#e9effa"
-font = "sans serif"
+font = "sans-serif"
+borderColor = "#293852"
+headingFontSizes = ["34px","25px","21px","18px","16px","14px"]
+baseRadius = "6px"
+paddingTop = "0.65rem"
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true

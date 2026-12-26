@@ -220,7 +220,7 @@
         "host_vs_false_positive_pr_auc": 0.8773809523809524,
         "host_vs_quiet_pr_auc": 1.0
       },
-      "description": "Blind BLS search over 0.8-10 d (15,466 trial periods, 7 durations; catalog periods not used). Score is the peak BLS SNR."
+      "description": "Blind BLS search over 0.8-10 d (span-dependent grid, 7 durations; catalog periods not used). Score is the peak BLS SNR."
     },
     "feature_logistic": {
       "display_name": "Engineered features + logistic",

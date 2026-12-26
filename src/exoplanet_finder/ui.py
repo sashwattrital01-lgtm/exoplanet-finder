@@ -93,26 +93,15 @@ FEATURE_LABELS: dict[str, str] = {
 }
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@500;600;700&display=swap');
 .stApp {
   --bg: #070b13; --panel: #0d1524; --panel2: #111c30;
   --line: rgba(126,156,214,.16); --line-strong: rgba(126,156,214,.32);
-  --text: #e9effa; --muted: #93a5c2; --faint: #61738f;
+  --text: #e9effa; --muted: #93a5c2; --faint: #97a9c3;
   --amber: #ffb454; --cyan: #5fd4ff; --coral: #ff6b7a; --blue: #6aa9ff; --green: #7ee2a8;
-  background:
-    radial-gradient(1100px 520px at 84% -10%, rgba(255,180,84,.11), transparent 62%),
-    radial-gradient(900px 520px at -8% 2%, rgba(95,212,255,.09), transparent 58%),
-    radial-gradient(700px 500px at 50% 110%, rgba(106,169,255,.06), transparent 60%),
-    #070b13 !important;
   color: var(--text);
 }
-[data-testid="stHeader"] { display: none; }
-[data-testid="stToolbar"] { display: none; }
-footer { display: none; }
-.block-container { max-width: 1400px !important; padding-top: 1.0rem !important; padding-bottom: 2.2rem !important; }
-.stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp button { font-family: 'Inter', 'Segoe UI', sans-serif; }
-.stMarkdown { color: var(--text); }
 
+/* Use native Streamlit geometry for controls, navigation and header. */
 /* ---------- brand bar ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 4px 2px 14px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 12px; }
@@ -122,16 +111,6 @@ footer { display: none; }
 .topbar-meta { display: flex; align-items: center; gap: 10px; font: 500 10.5px 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--faint); }
 .topbar-meta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(126,226,168,.12); }
 .topbar-meta .sep { width: 1px; height: 12px; background: var(--line-strong); }
-
-/* ---------- tabs as segmented navigation ---------- */
-.stTabs [role="tablist"] { gap: 4px; background: rgba(12,20,35,.78); border: 1px solid var(--line); padding: 5px; border-radius: 15px; width: fit-content; margin-bottom: 6px; display: inline-flex; align-items: center; }
-.stTabs [role="tablist"] > div:not([data-testid="stTab"]) { display: none !important; }
-.stTabs [data-testid="stTab"] { height: 36px; padding: 0 18px; border-radius: 10px; background: transparent; border: none; display: flex; align-items: center; cursor: pointer; transition: background .15s ease; }
-.stTabs [data-testid="stTab"] .react-aria-SelectionIndicator { display: none !important; }
-.stTabs [data-testid="stTab"] p { font: 600 13px/1 'Inter', sans-serif !important; letter-spacing: .01em; color: var(--muted) !important; margin: 0; }
-.stTabs [data-testid="stTab"][aria-selected="true"] { background: linear-gradient(180deg, rgba(255,180,84,.20), rgba(255,180,84,.07)); box-shadow: inset 0 0 0 1px rgba(255,180,84,.36); }
-.stTabs [data-testid="stTab"][aria-selected="true"] p { color: #ffd9a6 !important; }
-.stTabs [data-testid="stTab"]:hover p { color: var(--text) !important; }
 
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 26px; padding: 28px 30px 30px; margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(155deg, rgba(17,28,48,.9), rgba(8,13,24,.94)); position: relative; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
@@ -243,8 +222,8 @@ table.rank.compact .model-name { font-size: 12px; }
 .vbar { height: 4px; border-radius: 99px; background: rgba(126,156,214,.15); margin-top: 8px; position: relative; overflow: hidden; }
 .vbar i { display: block; height: 100%; border-radius: 99px; }
 .chart-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 10px 0 0; }
-.chart-title h3 { font: 600 13.5px 'Inter', sans-serif; color: #e9f0fa; margin: 0; }
-.chart-title span { font: 500 10px 'JetBrains Mono', monospace; color: var(--faint); letter-spacing: .05em; text-align: right; }
+.chart-title h3, .chart-title h3 span { font: 600 15px 'Inter', sans-serif; color: #e9f0fa; margin: 0; }
+.chart-title > span { font: 500 11px 'JetBrains Mono', monospace; color: var(--faint); letter-spacing: .05em; text-align: right; }
 .audit { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .audit-row { display: grid; grid-template-columns: 122px minmax(0, 1fr) 58px; align-items: center; gap: 8px; font: 500 10px 'JetBrains Mono', monospace; color: #b3c3da; }
 .audit-row .aname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c6d3e6; }
@@ -300,30 +279,22 @@ table.rank.compact .model-name { font-size: 12px; }
 .cmd { font: 500 11.5px/1.75 'JetBrains Mono', monospace; color: #cfe0f5; background: rgba(5,9,17,.8); border: 1px solid var(--line); border-radius: 13px; padding: 12px 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .app-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 13px; border-top: 1px solid var(--line); font: 400 10.5px 'JetBrains Mono', monospace; color: var(--faint); flex-wrap: wrap; }
 
-/* ---------- native Streamlit controls ---------- */
-[data-testid="stWidgetLabel"] p { font: 600 10px 'JetBrains Mono', monospace !important; letter-spacing: .1em; text-transform: uppercase; color: var(--faint) !important; }
-[data-testid="stSelectbox"] > div > div { background: rgba(11,18,32,.88) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; min-height: 42px; color: var(--text) !important; }
-[data-testid="stSelectbox"] > div > div:hover { border-color: var(--line-strong) !important; }
-[data-testid="stSelectbox"] svg { color: var(--muted); }
-[data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="select"] ul { background: #0d1626 !important; }
-[data-baseweb="menu"] li, [data-baseweb="popover"] li { color: #dfe8f6 !important; }
-[data-baseweb="menu"] li:hover { background: rgba(255,180,84,.10) !important; }
-[data-testid="stSlider"] [data-testid="stSliderTickBar"], [data-testid="stSlider"] [data-testid="stTickBar"] { display: none; }
-[data-testid="stSlider"] [data-baseweb="slider"] > div > div { background: rgba(126,156,214,.18) !important; }
-[data-testid="stSlider"] [role="slider"] { border-color: var(--amber) !important; background: var(--amber) !important; box-shadow: 0 0 0 4px rgba(255,180,84,.16) !important; }
-[data-testid="stSlider"] [data-testid="stSliderThumbValue"], [data-testid="stSlider"] [data-testid="stSliderTickBarMin"], [data-testid="stSlider"] [data-testid="stSliderTickBarMax"] { font-family: 'JetBrains Mono', monospace !important; color: var(--amber) !important; }
-[data-testid="stExpander"] { border: 1px solid var(--line) !important; border-radius: 16px !important; background: rgba(11,18,32,.6) !important; }
-[data-testid="stExpander"] summary p { font: 600 12.5px 'Inter', sans-serif !important; color: #dfe8f6 !important; }
-[data-testid="stButtonGroup"] [role="radiogroup"] { gap: 4px; background: rgba(12,20,35,.7); border: 1px solid var(--line); border-radius: 12px; padding: 4px; width: fit-content; }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"] { border-radius: 9px !important; border: 1px solid transparent !important; background: transparent !important; color: var(--muted) !important; min-height: 32px; padding: 4px 12px !important; }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"] p { font: 600 12px 'Inter', sans-serif !important; color: var(--muted) !important; margin: 0; }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"]:hover p { color: var(--text) !important; }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"], [data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-pressed="true"] { background: rgba(255,180,84,.16) !important; border-color: rgba(255,180,84,.36) !important; }
-[data-testid="stButtonGroup"] button[data-variant="segmented_control"][aria-checked="true"] p { color: #ffd9a6 !important; }
-.stDataFrame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-[data-testid="stAlert"] { border-radius: 12px; }
-
-@media (max-width: 1080px) {
+@media (max-width: 700px) {
+  .topbar-meta { display: none; }
+  .topbar { padding-bottom: 0; }
+  .star-card, .hero { padding: 14px; gap: 15px; }
+  .hero, .star-card, .method-grid, .verdicts, .lab-grid, .feat-grid, .checks, .stats, .pipeline { grid-template-columns: minmax(0, 1fr); }
+  .verdict { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; padding: 8px 10px; }
+  .verdict .vname { flex: 1; letter-spacing: normal; }
+  .verdict .vscore { font-size: 15px; margin-top: 0; }
+  .verdict .vpill, .verdict .vthr { margin-top: 0; }
+  .verdict .vbar { display: none; }
+  .chart-title, .split-head { flex-wrap: wrap; }
+  .section-head .aside, .chart-title span { text-align: left; }
+  .step-item, .panel, .feat, .note, .specimen, .method-grid > div { min-width: 0; overflow-wrap: anywhere; }
+  .hero .display { font-size: 29px; }
+}
+@media (min-width: 701px) and (max-width: 1080px) {
   .hero, .star-card, .method-grid { grid-template-columns: 1fr; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -374,7 +345,7 @@ def mark_svg() -> str:
     )
 
 
-def topbar_html(version: str = "v0.2.0") -> str:
+def topbar_html(version: str) -> str:
     return (
         '<div class="topbar">'
         f'<div class="brand">{mark_svg()}'
@@ -390,7 +361,7 @@ def footer_html() -> str:
     return (
         '<div class="app-foot">'
         "<span>Data: NASA Exoplanet Archive TAP &middot; MAST/Kepler long-cadence via lightkurve</span>"
-        "<span>Offline cockpit &middot; every number is read from committed artifacts</span>"
+        "<span>Offline benchmark &middot; simulations are confined to Recovery</span>"
         "</div>"
     )
 
@@ -446,13 +417,14 @@ def base_figure(*, height: int = 320, margin: dict[str, int] | None = None) -> g
     return fig
 
 
-def show_chart(fig: go.Figure, *, key: str | None = None) -> None:
+def show_chart(fig: go.Figure, *, key: str | None = None, alt: str | None = None) -> None:
     st.plotly_chart(
         fig,
         width="stretch",
         theme=None,
         config={"displayModeBar": False, "responsive": True},
         key=key,
+        alt=alt,
     )
 
 

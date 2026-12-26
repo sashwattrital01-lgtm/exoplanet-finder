@@ -1,4 +1,4 @@
-"""Build the Exoplanet Finder v0.2.0 executive PDF and its figures.
+"""Build the Exoplanet Finder v0.3.0 executive PDF and its figures.
 
 Every number is read from committed artifacts in ``reports/`` and
 ``data/processed/``; the script writes:
@@ -614,7 +614,7 @@ def _footer(canvas, doc) -> None:
     canvas.drawString(
         MARGIN_X,
         0.36 * inch,
-        "Exoplanet Finder v0.2.0  ·  Kepler Vetting Console  ·  NASA Exoplanet Archive × MAST",
+        "Exoplanet Finder v0.3.0  ·  Kepler Vetting Console  ·  NASA Exoplanet Archive × MAST",
     )
     canvas.drawRightString(PAGE_W - MARGIN_X, 0.36 * inch, f"Page {doc.page}")
     canvas.restoreState()
@@ -649,7 +649,7 @@ def main() -> None:
         rightMargin=MARGIN_X,
         topMargin=0.55 * inch,
         bottomMargin=0.68 * inch,
-        title="Exoplanet Finder v0.2.0 — Kepler Transit Vetting Benchmark",
+        title="Exoplanet Finder v0.3.0 — Kepler Transit Vetting Benchmark",
         author="Exoplanet Finder Project",
         subject="48-star Kepler transit-vetting benchmark: blind BLS, 22 features, 1D CNN",
     )
@@ -661,7 +661,7 @@ def main() -> None:
     story: list = []
 
     # ------------------------------------------------------------------ page 1
-    story.append(_p("EXECUTIVE BRIEF  ·  V0.2.0  ·  DECEMBER 2026", styles["kicker"]))
+    story.append(_p("EXECUTIVE BRIEF  ·  V0.3.0  ·  DECEMBER 2026", styles["kicker"]))
     story.append(_p("Exoplanet Finder", styles["title"]))
     story.append(
         _p(
@@ -694,10 +694,10 @@ def main() -> None:
         _p(
             "A leakage-controlled transit-vetting benchmark on <b>real NASA data</b>: 48 Kepler stars "
             "from the NASA Exoplanet Archive, one full long-cadence quarter per star from MAST, a "
-            "<b>blind</b> Box Least Squares search over 15,466 periods, 22 star-level features, and a "
+            "<b>blind</b> Box Least Squares search over 0.8–10 days, 22 star-level features, and a "
             "four-block 1D CNN over 1,014 overlapping eight-day windows. Three rungs plus a constant "
             "chance reference share one validation-selected threshold rule and are scored once on 12 "
-            "held-out test stars. v0.2.0 supersedes the 6-target v0.1.0 prototype.",
+            "held-out test stars. Separate recovery trials leave those scores unchanged.",
             styles["body"],
         )
     )
@@ -925,7 +925,7 @@ def main() -> None:
         (
             "03",
             "Blind search and features",
-            "Box Least Squares over 0.8–10 d (frequency factor 20 → 15,466 periods, 7 durations "
+            "Box Least Squares over 0.8–10 d (15,303–17,173 trial periods per star, 7 durations "
             "0.03–0.22 d, dy = σ of first differences/√2, SNR objective) yields a period, depth and "
             "epoch without reading the catalog period. 22 star-level features cover depth, SNR, "
             "odd–even, secondary eclipse, harmonic sinusoid, transit consistency, phase shape and full-"
@@ -1054,9 +1054,9 @@ def main() -> None:
         ),
         (
             "One quarter, one cadence.",
-            "Each star contributes a single long-cadence quarter (~90 days). There is no multi-quarter "
-            "stitching, short-cadence photometry, centroid or pixel-level vetting, and no transit "
-            "injection–recovery study.",
+            "The benchmark covers one long-cadence quarter per star. The new Recovery tab adds a "
+            "box transit after flattening and tests whether the blind search finds it. A single "
+            "trial cannot establish population detection efficiency.",
         ),
         (
             "Ranks well, not calibrated.",
@@ -1074,14 +1074,11 @@ def main() -> None:
     story.append(_p("Decision memo", styles["h2"]))
     story.append(
         _p(
-            "<b>User:</b> a transit-survey analyst or citizen-science reviewer triaging candidate light "
-            "curves. <b>Decision:</b> route stars to human review in priority order; never make an "
-            "automated discovery or follow-up decision. <b>What helps:</b> the offline four-tab "
-            "Kepler Vetting Console shows every star’s raw quarter, selected 8-day window, phase-folded "
-            "curve at the blind period, 22-feature audit against training hosts and per-window CNN "
-            "scan; the Benchmark lab recomputes confusion matrices live as the threshold moves. "
-            "<b>What is not claimed:</b> no labour, telescope-time or false-alert cost savings are "
-            "invented, and no planet yield is claimed.",
+            "Use the scores to prioritize human review. Signals shows a flattened quarter, the "
+            "selected window and a phase fold. Scores lets reviewers inspect threshold changes. "
+            "Recovery compares original and modified data. A recovered peak must agree within "
+            "1% in period and reach at least 0.50 F1 overlap in the sampled transit windows. "
+            "Pre-existing matches are flagged separately. No planet discovery or cost saving is claimed.",
             styles["body"],
         )
     )
@@ -1105,8 +1102,7 @@ def main() -> None:
             f"gitignored). Models: feature_logistic.joblib, transit_cnn.pt. Reports: metrics.json, "
             f"star_predictions.csv, window_predictions.csv, feature_coefficients.csv, "
             f"cnn_training_history.csv (training runtime {metrics.get('runtime_seconds', 0):.1f} s). "
-            "All 32 tests, Ruff lint/format and the Streamlit AppTest smoke test pass; Docker image "
-            "builds in CI.",
+            "CI checks the code, test suite, app startup and Docker build.",
             styles,
         )
     )

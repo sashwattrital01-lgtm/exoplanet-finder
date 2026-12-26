@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 - 2026-12-26
+
+- Added controlled box-transit injection on copies of twelve real no-KOI light curves, with an original-curve control and independent period and timing checks.
+- Added CSV downloads for observed signals, trial results, paired flux and complete period grids.
+- Open directly on a measured quarter. Navigate with linkable tabs and controls, keep observation gaps visible and use offline fonts.
+- Corrected an earlier description of the search grid. Its size ranges from 15,303 to 17,173 periods by target. The original search, trained weights and reported scores are unchanged.
+- Updated the executive brief and added regression checks for aliases, control signals and real-data recovery.
+
 ## 0.2.0 - 2026-12-26
 
 Complete rebuild around a 48-star, 1,014-window Kepler transit-vetting benchmark.

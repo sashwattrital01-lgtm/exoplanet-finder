@@ -1,4 +1,4 @@
-# Decision memo — Exoplanet Finder v0.2.0
+# Decision memo — Exoplanet Finder v0.3.0
 
 ## User
 
@@ -6,7 +6,7 @@ A Kepler/transit-survey analyst or citizen-science reviewer who receives a queue
 
 ## Decision
 
-**Route a star to human review in priority order; never make an automated discovery or vetting decision.** In the cockpit's Signal explorer each star shows three model verdicts beside its raw quarter-long curve and blind BLS ephemeris, so a reviewer can see *why* a star was ranked highly or flagged despite its catalog label.
+**Route a star to human review in priority order; never make an automated discovery or vetting decision.** In Signals each star shows three model verdicts beside its flattened quarter-long curve and blind BLS ephemeris, so a reviewer can see *why* a star was ranked highly or flagged despite its catalog label.
 
 ## Evidence
 
@@ -26,7 +26,7 @@ A Kepler/transit-survey analyst or citizen-science reviewer who receives a queue
 
 1. **Leakage-controlled benchmark.** Star-level holdout, train-only scaling, validation-only model/threshold choice, one test pass, committed predictions re-verified by tests.
 2. **A working review cockpit.** For any of the 48 stars a reviewer can inspect the full-quarter curve, the window the CNN liked most, the blind BLS ephemeris, a phase-folded curve, a 22-feature z-score audit and per-window CNN scores — offline from committed artifacts.
-3. **A clear list of what to do next.** Transit injection–recovery to turn scores into controlled detection efficiencies, multi-quarter agreement and centroid vetting, a larger cohort, repeated resampled splits, and probability calibration on bigger validation samples.
+3. **A clear list of what to do next.** Repeated injection trials across depths, periods and observation gaps to estimate detection efficiency, multi-quarter agreement and centroid vetting, a larger cohort, repeated resampled splits, and probability calibration on bigger validation samples.
 
 ## Recommendation
 

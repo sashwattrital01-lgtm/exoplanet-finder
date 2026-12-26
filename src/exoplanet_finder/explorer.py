@@ -48,13 +48,11 @@ def _verdicts_html(pred: pd.Series, model_metrics: dict) -> str:
         width = float(np.clip(score / scale, 0.0, 1.0) * 100.0)
         tick = float(np.clip(threshold / scale, 0.0, 1.0) * 100.0)
         value = f"{score:.1f}" if key == "bls_baseline" else f"{score:.3f}"
-        thr_text = f"thr {threshold:.2f}" if key == "bls_baseline" else f"thr {threshold:.3f}"
-        call = "HOST" if called_host else "NON-HOST"
-        pill = (
-            f'<span class="tag good">CALL {call} &middot; CORRECT</span>'
-            if correct
-            else f'<span class="tag bad">CALL {call} &middot; MISS</span>'
-        )
+        thr_text = f"cut {threshold:.2f}" if key == "bls_baseline" else f"cut {threshold:.3f}"
+        call = "Host" if called_host else "Non-host"
+        note = "agrees" if correct else "review"
+        style = "good" if correct else "bad"
+        pill = f'<span class="tag {style}">{call} · {note}</span>'
         tiles.append(
             '<div class="verdict">'
             f'<div class="vname">{esc(meta["short"])}</div>'
@@ -95,14 +93,14 @@ def _star_card_html(
     chips = (
         f'<span class="chip" style="border-color:{color}55;color:{color}">{esc(cohort["label"])}</span>'
         f'<span class="chip">{esc(row["split"])} split</span>'
-        f'<span class="chip">label = {int(row["label"])}</span>'
+        f'<span class="chip">{baseline_days:.1f} days</span>'
     )
     facts = (
         f'<div class="fact">Kp mag<b>{float(row["kepmag"]):.2f}</b></div>'
         f'<div class="fact">KOI period<b>{period}</b></div>'
         f'<div class="fact">KOI depth<b>{depth}</b></div>'
         f'<div class="fact">Blind BLS period<b>{float(row["bls_period"]):.4f} d</b></div>'
-        f'<div class="fact">Cadences<b>{fmt_int(float(row["cadences"]))} \u00b7 {baseline_days:.1f} d</b></div>'
+        f'<div class="fact">Cadences<b>{fmt_int(float(row["cadences"]))}</b></div>'
         f'<div class="fact">Blind BLS SNR<b>{float(row["bls_power"]):.1f}</b></div>'
     )
     return (
@@ -167,16 +165,8 @@ def render_explorer(bundle: dict) -> None:
     curves = bundle["curves"]
     model_metrics = metrics["models"]
 
-    md(
-        '<div style="margin:6px 0 12px">'
-        '<div class="kicker" style="font:600 10px \'JetBrains Mono\',monospace;letter-spacing:.16em;'
-        'text-transform:uppercase;color:var(--cyan)">SIGNAL EXPLORER</div>'
-        "<h2 style=\"font:600 26px/1.15 'Sora',sans-serif;letter-spacing:-.025em;color:#f1f5fc;margin:6px 0 4px\">"
-        "Open a star. Read its evidence.</h2>"
-        '<p style="font-size:13.5px;color:#93a5c2;line-height:1.6;margin:0;max-width:80ch">'
-        "Each star below is a real Kepler long-cadence quarter. Pick a cohort, choose a target, then move the "
-        "window slider to see what the blind BLS search, the 22-feature logistic model and the window CNN see."
-        "</p></div>"
+    st.caption(
+        "KEPLER  /  LIGHT CURVES    ·    Explore 48 stars and compare three scoring methods."
     )
 
     filter_labels = ["All cohorts", "Confirmed hosts", "KOI false positives", "Quiet stars"]
@@ -186,15 +176,9 @@ def render_explorer(bundle: dict) -> None:
         "KOI false positives": "false_positive",
         "Quiet stars": "quiet",
     }
-    control_col, select_col = st.columns([1.25, 1.75], vertical_alignment="bottom")
+    control_col, select_col, export_col = st.columns([1, 1.8, 0.85], vertical_alignment="bottom")
     with control_col:
-        choice = st.segmented_control(
-            "Cohort filter",
-            filter_labels,
-            default="All cohorts",
-            key="explorer_cohort",
-            label_visibility="visible",
-        )
+        choice = st.selectbox("Cohort", filter_labels, key="explorer_cohort", bind="query-params")
     group = filter_map.get(choice or "All cohorts")
     frame = _ordered(stars)
     if group is not None:
@@ -210,6 +194,7 @@ def render_explorer(bundle: dict) -> None:
             labels,
             index=default_index,
             key=f"explorer_target_{group or 'all'}",
+            bind="query-params",
         )
     target = selected_label.split("  \u00b7  ")[0]
     star = stars.loc[stars["target"] == target].iloc[0]
@@ -223,6 +208,14 @@ def render_explorer(bundle: dict) -> None:
     flux = curves["flux"][curve_mask].astype(float)
     deviation = (flux - 1.0) * 100.0
     baseline_days = float(time.max() - time.min())
+    export_col.download_button(
+        "Light curve",
+        pd.DataFrame({"time_bkjd": time, "normalized_flux": flux}).to_csv(index=False),
+        f"{target}.csv",
+        "text/csv",
+        on_click="ignore",
+        icon=":material/download:",
+    )
     md(_star_card_html(star, pred, model_metrics, baseline_days))
 
     star_windows = window_predictions.loc[window_predictions["target"] == target].reset_index(
@@ -239,6 +232,7 @@ def render_explorer(bundle: dict) -> None:
             len(star_windows),
             default_window + 1,
             key=f"explorer_window_{position}",
+            bind="query-params",
         )
     window_index = int(window_number) - 1
     ws = float(star_windows.loc[window_index, "window_start"])
@@ -260,7 +254,7 @@ def render_explorer(bundle: dict) -> None:
     # Full-quarter light curve with the selected window highlighted.
     md(
         '<div class="chart-title"><h3>Full-quarter light curve</h3>'
-        f"<span>Kepler long cadence &middot; {fmt_int(len(time))} points &middot; selected window shaded</span></div>"
+        f"<span>Kepler long cadence &middot; {fmt_int(len(time))} points &middot; gaps left blank</span></div>"
     )
     fig = base_figure(height=295, margin={"l": 6, "r": 10, "t": 10, "b": 4})
     fig.add_vrect(
@@ -272,10 +266,13 @@ def render_explorer(bundle: dict) -> None:
         line_dash="dot",
         layer="below",
     )
+    # Never draw a synthetic slope across gaps in the observation cadence.
+    gaps = np.flatnonzero(np.diff(time) > 1.5 * np.median(np.diff(time))) + 1
     fig.add_trace(
         go.Scattergl(
-            x=time,
-            y=deviation,
+            x=np.insert(time, gaps, np.nan),
+            y=np.insert(deviation, gaps, np.nan),
+            connectgaps=False,
             mode="lines",
             line={"color": color, "width": 1.15},
             name="Flux",
@@ -283,7 +280,11 @@ def render_explorer(bundle: dict) -> None:
         )
     )
     fig.update_layout(showlegend=False, xaxis_title="BKJD (days)", yaxis_title="flux \u2212 1 (%)")
-    show_chart(fig, key="explorer_full")
+    show_chart(
+        fig,
+        key="explorer_full",
+        alt=f"Quarter-long light curve for {target}. The selected window spans days {ws:.1f} to {we:.1f}.",
+    )
 
     # Selected window, phase fold and feature audit.
     left, middle, right = st.columns([1.02, 1.02, 0.84])

@@ -1,4 +1,4 @@
-# Model card — Kepler Vetting Console v0.2.0
+# Model card — Kepler Vetting Console v0.3.0
 
 ## Intended use
 
@@ -23,7 +23,7 @@
 
 - Star-level CNN score = unweighted mean of its window probabilities.
 - Threshold rule: maximise balanced accuracy on the 12 validation stars; ties broken by higher F1, then the median of the winning threshold interval.
-- Blind BLS grid: 0.8–10 d, frequency factor 20 (15,466 periods), 7 durations 0.03–0.22 d, `dy = std(diff(flux))/√2`, SNR objective. Catalog periods/depths are never inputs.
+- Blind BLS grid: 0.8–10 d, frequency factor 20 (15,303–17,173 periods depending on observing span), 7 durations 0.03–0.22 d, `dy = std(diff(flux))/√2`, SNR objective. Catalog periods/depths are never inputs.
 
 ## Measured results
 
@@ -56,7 +56,7 @@ Test confusion matrices (rows actual non-host/host, columns call non-host/host):
 | CNN | validation | 1.000 | 0.667 | 0.333 | 0.389 | 0.944 |
 | CNN | test | 1.000 | 1.000 | 0.333 | 1.000 | 1.000 |
 
-Validation thresholds are from the published table; subgroup AUCs in the app's Benchmark lab are recomputed live from committed star scores for any threshold you drag.
+Validation thresholds are from the published table; subgroup AUCs in the app's Scores are recomputed live from committed star scores for any threshold you drag.
 
 ### Calibration
 
@@ -81,7 +81,7 @@ Windows inherit their star's label, so these numbers are descriptive only and ar
 - **Unstable calibration:** logistic test ECE 0.406 vs validation 0.077 shows how brittle small-sample calibration is.
 - **Catalog pseudo-labels:** "quiet" can contain real transits or undiscovered planets (KIC 3342210 shows blind BLS power 300.0 at 10,669 ppm); KOI false positives are a mixed class.
 - **Label noise inside hosts:** a host star's individual 8-day windows may contain no transit; window labels are inherited.
-- **Single quarter per star:** no multi-quarter agreement, centroid motion, pixel-level diagnostics, odd–even vetting by analysts, or transit injection–recovery.
+- **Single quarter per star:** no multi-quarter agreement, centroid motion, pixel-level diagnostics, odd–even vetting by analysts, or population-level recovery calibration. The Recovery tab tests one post-flattening box injection at a time.
 - **Cohort shift:** selection windows (Kp, depth, period) are matched approximately; models may exploit photometric systematics that correlate with cohort selection. This is not an all-sky validation.
 - **Comparison fairness:** C and early-stopping epoch were selected on the same 12 validation stars used for threshold selection, and the logistic model's validation AUC 0.583 is near chance. The validation split is small.
 

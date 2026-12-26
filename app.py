@@ -1,10 +1,4 @@
-"""Kepler Vetting Console - Exoplanet Finder v0.2.0.
-
-An offline Streamlit cockpit for a 48-star Kepler transit-vetting benchmark:
-24 confirmed planet hosts, 12 KOI false positives and 12 stars with no KOI.
-Every number shown is read from committed measured artifacts in reports/ and
-data/processed/; nothing is simulated at display time.
-"""
+"""Explore the measured 48-star benchmark and run isolated transit injections."""
 
 from __future__ import annotations
 
@@ -20,6 +14,7 @@ import streamlit as st
 from exoplanet_finder import __version__
 from exoplanet_finder.benchmark import render_benchmark
 from exoplanet_finder.explorer import render_explorer
+from exoplanet_finder.lab import render_lab
 from exoplanet_finder.ui import (
     AMBER,
     COHORTS,
@@ -75,9 +70,9 @@ def load_bundle() -> dict:
         "predictions": pd.read_csv(paths["predictions"]),
         "window_predictions": pd.read_csv(paths["window_predictions"]),
     }
-    with np.load(PROCESSED / "windows.npz", allow_pickle=True) as archive:
+    with np.load(PROCESSED / "windows.npz", allow_pickle=False) as archive:
         bundle["windows"] = {key: np.asarray(archive[key]) for key in archive.files}
-    with np.load(PROCESSED / "curves.npz", allow_pickle=True) as archive:
+    with np.load(PROCESSED / "curves.npz", allow_pickle=False) as archive:
         bundle["curves"] = {key: np.asarray(archive[key]) for key in archive.files}
     return bundle
 
@@ -154,7 +149,7 @@ def _hero_html() -> str:
     return (
         '<section class="hero">'
         '<div class="hero-copy">'
-        + hero_eyebrow("Kepler transit vetting benchmark \u00b7 v0.2.0")
+        + hero_eyebrow(f"Kepler transit vetting benchmark · v{__version__}")
         + '<h1 class="display">Separating real transits<br><span>from look-alikes.</span></h1>'
         '<p class="lede">48 Kepler stars, one full quarter each, a blind Box Least Squares search and three '
         "rungs of models &mdash; judged only on stars that neither the scaler, the logistic fit nor the "
@@ -415,7 +410,7 @@ def _pipeline_html() -> str:
         (
             "02",
             "Blind search",
-            "Box Least Squares over 0.8&ndash;10 d (15,466 periods, 7 durations, SNR objective) finds a period, "
+            "Box Least Squares over 0.8&ndash;10 d (a grid based on observation span, 7 durations, SNR objective) finds a period, "
             "depth and epoch without ever reading the catalog period.",
         ),
         (
@@ -467,7 +462,7 @@ def _method_html() -> str:
             "Window and blind-search features",
             "Each quarter is cut into overlapping <b>8-day windows every 4 days</b> (21&ndash;22 per star), binned "
             "to 512 uniform bins and standardised by its own median and MAD. Separately, a blind BLS search "
-            "(&lambda;&nbsp;0.8&ndash;10&nbsp;d, frequency factor 20 &rarr; 15,466 periods, 7 durations "
+            "(&lambda;&nbsp;0.8&ndash;10&nbsp;d, frequency factor 20, variable grid size, 7 durations "
             "0.03&ndash;0.22&nbsp;d, constant dy = &sigma; of first differences / &radic;2) produces the ephemeris "
             "for 22 star-level features: depth, SNR, odd&ndash;even and secondary tests, harmonic sinusoid fit, "
             "phase-profile shape and variability.",
@@ -568,8 +563,8 @@ def _method_html() -> str:
         (
             "Not a discovery claim",
             "No new planet is claimed and no telescope follow-up should be triggered from these scores. This is a "
-            "leakage-controlled decision-support benchmark; the next evidence step is transit injection and a larger, "
-            "multi-quarter sample.",
+            "research benchmark. Recovery tests a simulated dip after flattening. It cannot measure "
+            "preprocessing losses or the search completeness of a multi-quarter sample.",
         ),
     ]
     limit_html = "".join(
@@ -626,11 +621,15 @@ def _method_html() -> str:
 
 # --------------------------------------------------------------------------- layout
 md(topbar_html(f"v{__version__}"))
-overview_tab, explorer_tab, bench_tab, method_tab = st.tabs(
-    ["Overview", "Signal explorer", "Benchmark lab", "Method & limits"]
+explorer_tab, recovery_tab, bench_tab, overview_tab, method_tab = st.tabs(
+    ["Signals", "Recovery", "Scores", "Overview", "Method"],
+    key="view",
+    on_change="rerun",
+    bind="query-params",
 )
 
-with overview_tab:
+
+def render_overview():
     md(_hero_html())
     md(_stats_html())
     md(
@@ -672,16 +671,21 @@ with overview_tab:
         )
     )
     md(_pipeline_html())
-    md(footer_html())
 
-with explorer_tab:
-    render_explorer(BUNDLE)
-    md(footer_html())
 
-with bench_tab:
-    render_benchmark(BUNDLE)
-    md(footer_html())
-
-with method_tab:
-    md(_method_html())
-    md(footer_html())
+if explorer_tab.open:
+    with explorer_tab:
+        render_explorer(BUNDLE)
+elif recovery_tab.open:
+    with recovery_tab:
+        render_lab(BUNDLE)
+elif bench_tab.open:
+    with bench_tab:
+        render_benchmark(BUNDLE)
+elif overview_tab.open:
+    with overview_tab:
+        render_overview()
+elif method_tab.open:
+    with method_tab:
+        md(_method_html())
+md(footer_html())
